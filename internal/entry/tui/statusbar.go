@@ -12,7 +12,7 @@ import (
 //
 //	◆ provider model(窗口,思考) │ ↑输入 ↓输出 ⚡近期缓存命中 │ 花费(/预算) 省X    ./书目录
 //
-// 定位是"一眼看开销"：为之付费的模型身份、会话累计令牌、花费与预算逼近告警。
+// 定位是"xem chi phí nhanh"：为之付费的模型身份、会话累计令牌、花费与预算逼近告警。
 // 数据来自 3s 轮询的 UISnapshot（每次模型调用完成 usage 即累计入账）；
 // per-role/per-model 明细与缓存诊断仍由左侧栏承载，这里不重复。
 func renderStatusBar(snap host.UISnapshot, outputDir string, width int) string {
@@ -34,7 +34,7 @@ func renderStatusBar(snap host.UISnapshot, outputDir string, width int) string {
 	if snap.TotalInputTokens > 0 || snap.TotalOutputTokens > 0 {
 		s := dim.Render("↑") + val.Render(formatTokensCompact(snap.TotalInputTokens)) +
 			" " + dim.Render("↓") + val.Render(formatTokensCompact(snap.TotalOutputTokens))
-		// 近期命中率只在模型真支持 prompt cache 且有样本时展示，避免"0% 需要排查"的误读。
+		// 近期命中率只在模型真支持 prompt cache 且有样本时展示，避免"0% cần kiểm tra"的误读。
 		if snap.OverallCacheCapable && snap.OverallRecentSamples > 0 && snap.OverallRecentInput > 0 {
 			rate := cacheHitRate(snap.OverallRecentCacheRead, snap.OverallRecentInput)
 			s += " " + lipgloss.NewStyle().Foreground(cacheHitColor(rate)).Render("⚡"+formatPercent(rate))
@@ -61,7 +61,7 @@ func renderStatusBar(snap host.UISnapshot, outputDir string, width int) string {
 			s += dim.Render("/" + formatCostUSD(snap.BudgetLimitUSD))
 		}
 		if saved := formatCostUSD(snap.TotalSavedUSD); saved != "" {
-			s += dim.Render(" 省" + saved)
+			s += dim.Render(" (tiết kiệm " + saved + ")")
 		}
 		segs = append(segs, s)
 	}
@@ -72,7 +72,7 @@ func renderStatusBar(snap host.UISnapshot, outputDir string, width int) string {
 		right = dim.Render("./" + filepath.Base(outputDir))
 	}
 	if left == "" && right == "" {
-		return dim.Render("READY")
+		return dim.Render("SẴN SÀNG")
 	}
 	return joinInlineSides(left, right, width)
 }

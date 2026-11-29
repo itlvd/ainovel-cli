@@ -108,24 +108,24 @@ func (s *importState) refresh(contentW int) {
 	stageStyle := lipgloss.NewStyle().Foreground(colorAccent2)
 
 	var b strings.Builder
-	b.WriteString(titleStyle.Render("导入外部小说"))
+	b.WriteString(titleStyle.Render("NHẬP TIỂU THUYẾT TỪ BÊN NGOÀI"))
 	b.WriteString("\n\n")
-	b.WriteString(dimStyle.Render("源文件 "))
+	b.WriteString(dimStyle.Render("Tệp nguồn: "))
 	b.WriteString(s.source)
 	b.WriteString("\n")
-	b.WriteString(dimStyle.Render("开始 "))
+	b.WriteString(dimStyle.Render("Bắt đầu: "))
 	b.WriteString(formatReportTime(s.startedAt))
 	if !s.finishedAt.IsZero() {
-		b.WriteString(dimStyle.Render("  完成 "))
+		b.WriteString(dimStyle.Render("  Hoàn thành: "))
 		b.WriteString(formatReportTime(s.finishedAt))
 	}
 	b.WriteString("\n\n")
 
 	// 当前阶段行
-	b.WriteString(mutedStyle.Render("阶段 "))
+	b.WriteString(mutedStyle.Render("Giai đoạn: "))
 	b.WriteString(stageStyle.Render(string(s.stage)))
 	if s.total > 0 {
-		b.WriteString(mutedStyle.Render("  进度 "))
+		b.WriteString(mutedStyle.Render("  Tiến độ: "))
 		if s.current > 0 {
 			b.WriteString(fmt.Sprintf("%d/%d", s.current, s.total))
 		} else {
@@ -136,12 +136,12 @@ func (s *importState) refresh(contentW int) {
 
 	// 历史日志。每行一个语义图标列（对齐事件面板形态）：
 	// ✗ 红=失败 · ↻ 橙=退避重试/校验重问（同键原地跳动） · ✓ 绿=完成 · · 灰=普通进度。
-	b.WriteString(titleStyle.Render("流程日志"))
+	b.WriteString(titleStyle.Render("Nhật ký tiến trình"))
 	b.WriteString(" ")
 	if s.totalLines > len(s.history) {
-		b.WriteString(dimStyle.Render(fmt.Sprintf("(%d 条，仅显示最近 %d，全量见 logs/import.log)", s.totalLines, len(s.history))))
+		b.WriteString(dimStyle.Render(fmt.Sprintf("(%d dòng, hiển thị gần nhất %d, xem đầy đủ tại logs/import.log)", s.totalLines, len(s.history))))
 	} else {
-		b.WriteString(dimStyle.Render(fmt.Sprintf("(%d 条)", s.totalLines)))
+		b.WriteString(dimStyle.Render(fmt.Sprintf("(%d dòng)", s.totalLines)))
 	}
 	b.WriteString("\n")
 	now := time.Now()
@@ -162,7 +162,7 @@ func (s *importState) refresh(contentW int) {
 	running := !s.done && !s.paused
 	if running {
 		// 尾随光标：流式面板同款单星跟在最后一条日志下方，随主动画逐帧跳动，
-		// 与顶部"进行中"指示行呼应——日志尾部有它，退避等待期也一眼可见管线还活着。
+		// 与顶部"đang viết"指示行呼应——日志尾部有它，退避等待期也一眼可见管线还活着。
 		b.WriteString("\n\n")
 		b.WriteString(lipgloss.NewStyle().Foreground(colorAccent).Bold(true).
 			Render(streamCursorFrames[s.frame%len(streamCursorFrames)]))
@@ -172,24 +172,24 @@ func (s *importState) refresh(contentW int) {
 	b.WriteString("\n\n")
 	switch {
 	case s.err != nil:
-		b.WriteString(errStyle.Render("导入失败"))
+		b.WriteString(errStyle.Render("Nhập truyện thất bại"))
 		b.WriteString("\n")
-		b.WriteString(dimStyle.Render("Esc 关闭面板"))
+		b.WriteString(dimStyle.Render("Esc Đóng bảng"))
 	case s.paused && s.stage == imp.StageAwaitingConfirmation:
-		b.WriteString(okStyle.Render("切分完成，等待你核对"))
+		b.WriteString(okStyle.Render("Đã phân tách chương xong, chờ bạn kiểm tra"))
 		b.WriteString("\n")
-		b.WriteString(dimStyle.Render("y 确认切分并继续；需调整切分可 Esc 后用 /import --guide=<自然语言说明>；Esc 关闭面板"))
+		b.WriteString(dimStyle.Render("Nhấn 'y' để xác nhận tiếp tục; nếu cần chỉnh phân tách hãy Esc rồi chạy /import --guide=<hướng dẫn>; Esc Đóng bảng"))
 	case s.paused:
 		// 管线在等待裁定处停下，通道已关闭：按面板内提示操作后 Esc 关闭。
-		b.WriteString(okStyle.Render("导入已暂停，等待你的操作"))
+		b.WriteString(okStyle.Render("Đã tạm dừng nhập truyện, chờ thao tác của bạn"))
 		b.WriteString("\n")
-		b.WriteString(dimStyle.Render("按上方提示继续（如 /import --story=open|closed）；Esc 关闭面板"))
+		b.WriteString(dimStyle.Render("Làm theo hướng dẫn phía trên (ví dụ /import --story=open|closed); Esc Đóng bảng"))
 	case s.done:
-		b.WriteString(okStyle.Render("导入完成，Foundation 与章节已就绪"))
+		b.WriteString(okStyle.Render("Nhập truyện hoàn tất, Thiết lập nền tảng và các chương đã sẵn sàng"))
 		b.WriteString("\n")
-		b.WriteString(dimStyle.Render("Esc 关闭面板并接通续写门禁（引擎停在下一章边界，等你验收放行）"))
+		b.WriteString(dimStyle.Render("Esc Đóng bảng và chuyển sang trạng thái viết tiếp (dừng ở ranh giới chờ bạn duyệt)"))
 	default:
-		b.WriteString(dimStyle.Render("Esc 取消导入"))
+		b.WriteString(dimStyle.Render("Esc Hủy nhập truyện"))
 	}
 
 	// 跟尾只在用户位于底部时生效：refresh 现在每 tick 都跑（动画/倒计时），
@@ -308,12 +308,12 @@ func renderImportModal(width, height int, s *importState, frame int) string {
 		s.viewport.Height = vpH
 	}
 
-	hint := "  ↑↓ 滚动 · Esc 取消/关闭"
+	hint := "  ↑↓ Cuộn · Esc Hủy/Đóng"
 	switch {
 	case s.paused && s.stage == imp.StageAwaitingConfirmation:
-		hint = "  ↑↓ 滚动 · y 确认切分 · Esc 关闭"
+		hint = "  ↑↓ Cuộn · 'y' Xác nhận phân tách · Esc Đóng"
 	case running:
-		hint = "  ↑↓ 滚动 · Esc 取消"
+		hint = "  ↑↓ Cuộn · Esc Hủy"
 	}
 
 	body := strings.Split(s.viewport.View(), "\n")
@@ -324,10 +324,10 @@ func renderImportModal(width, height int, s *importState, frame int) string {
 		star := lipgloss.NewStyle().Foreground(colorAccent).Bold(true).
 			Render(streamCursorFrames[frame%len(streamCursorFrames)])
 		status := lipgloss.NewStyle().Foreground(colorMuted).
-			Render(fmt.Sprintf(" 进行中 · 已用时 %s", formatElapsed(time.Since(s.startedAt))))
+			Render(fmt.Sprintf(" Đang thực hiện · Thời gian: %s", formatElapsed(time.Since(s.startedAt))))
 		body = append([]string{star + status, ""}, body...)
 	}
-	modal := renderPaddedModalFrame(boxW, boxH, "外部小说导入", hint, body)
+	modal := renderPaddedModalFrame(boxW, boxH, "Nhập Tiểu Thuyết", hint, body)
 	return lipgloss.Place(width, height, lipgloss.Center, lipgloss.Center, modal)
 }
 
@@ -359,7 +359,7 @@ func (m Model) handleImportKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.importer = nil
 		// 从欢迎页发起的导入成功收尾：欢迎页没有续写入口（bootstrap 的 Resume 只在
 		// 启动时跑一次），关面板时补跑恢复，让用户落到工作台的导入完成 Hold 门禁上，
-		// 而不是留在误按 Enter 即"开新书"的欢迎页。
+		// 而不是留在误按 Enter 即"truyện mới"的欢迎页。
 		if succeeded && m.mode == modeNew {
 			return m, tea.Batch(m.textarea.Focus(), resumeBook(m.runtime))
 		}
@@ -382,9 +382,9 @@ func (m Model) handleImportKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// confirmImportSegmentation 把"看过预览后放行"缩成一个按键：原地重跑导入并带上
+// confirmImportSegmentation 把"cho qua sau khi xem trước"缩成一个按键：原地重跑导入并带上
 // AcceptSegmentation（恢复是无状态的，管线从 confirmation 缺失处继续）。它与 --yes 的
-// 区别是"看过预览的显式裁定"——带容错说明（Notes）的切分 --yes 不放行、y 放行；
+// 区别是"quyết định rõ ràng sau khi xem trước"——带容错说明（Notes）的切分 --yes 不放行、y 放行；
 // 只随本次 Options 生效、不写 intent.json，之后 --guide 重切出的新切分仍会停下核对。
 // 沿用旧面板的源文件名与流程日志，让章节预览在继续分析时仍可回滚查看。
 func (m Model) confirmImportSegmentation() (tea.Model, tea.Cmd) {
@@ -393,7 +393,7 @@ func (m Model) confirmImportSegmentation() (tea.Model, tea.Cmd) {
 	state, listenCmd, err := startImportRun(m.runtime, m.importSeq, imp.Options{AcceptSegmentation: true}, m.width, m.height)
 	if err != nil {
 		m.applyEvent(host.Event{
-			Time: time.Now(), Category: "ERROR", Summary: "确认切分失败：" + err.Error(), Level: "error",
+			Time: time.Now(), Category: "ERROR", Summary: "Xác nhận phân tách thất bại: " + err.Error(), Level: "error",
 		})
 		return m, nil
 	}
@@ -451,7 +451,7 @@ func listenImportEvent(reqID int, ch <-chan imp.Event) tea.Cmd {
 	}
 }
 
-// parseImportArgs 解析 `/import <path> [--yes] [--story=open|closed] [--continue] [--guide=<说明>]`。
+// parseImportArgs 解析 `/import <path> [--yes] [--story=open|closed] [--continue] [--guide=<hướng dẫn>]`。
 // 无参数视为“从活动工作区恢复”，源路径不是恢复必需项（RFC §18）。
 // --guide 是自然语言切分指导，可含空格：从 --guide= 起其后全部内容并入指导文本，须置于最后。
 func parseImportArgs(args []string) (imp.Options, error) {
@@ -466,22 +466,22 @@ func parseImportArgs(args []string) (imp.Options, error) {
 		case strings.HasPrefix(a, "--story="):
 			v := strings.TrimPrefix(a, "--story=")
 			if v != "open" && v != "closed" {
-				return imp.Options{}, fmt.Errorf("--story 只能是 open 或 closed：%q", v)
+				return imp.Options{}, fmt.Errorf("--story chỉ nhận giá trị open hoặc closed: %q", v)
 			}
 			opts.StoryResolution = v
 		case strings.HasPrefix(a, "--guide="):
 			parts := append([]string{strings.TrimPrefix(a, "--guide=")}, args[i+1:]...)
 			g := strings.TrimSpace(strings.Join(parts, " "))
 			if g == "" {
-				return imp.Options{}, fmt.Errorf("--guide 需要自然语言切分指导，例如 --guide=幕间·X 也是独立章节")
+				return imp.Options{}, fmt.Errorf("--guide cần kèm hướng dẫn ngôn ngữ tự nhiên, ví dụ --guide=\"Hồi thứ X cũng là chương độc lập\"")
 			}
 			opts.Guidance = g
 			return opts, nil
 		case strings.HasPrefix(a, "--"):
-			return imp.Options{}, fmt.Errorf("未知选项 %q（支持：--yes / --story=open|closed / --continue / --guide=<切分指导>）", a)
+			return imp.Options{}, fmt.Errorf("tùy chọn không hợp lệ %q (hỗ trợ: --yes / --story=open|closed / --continue / --guide=<hướng dẫn>)", a)
 		default:
 			if opts.SourcePath != "" {
-				return imp.Options{}, fmt.Errorf("只接受一个源文件路径：多了 %q", a)
+				return imp.Options{}, fmt.Errorf("chỉ nhận một đường dẫn tệp nguồn: thừa %q", a)
 			}
 			opts.SourcePath = a
 		}
