@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/voocel/ainovel-cli/internal/host"
 )
 
 func TestStartCommandLoadsPromptFile(t *testing.T) {
@@ -131,5 +133,48 @@ func TestStreamFlushTimerRunsOnlyForPendingData(t *testing.T) {
 	got = next.(Model)
 	if !handled || cmd != nil || got.streamDirty || got.flushPending {
 		t.Fatal("刷新完成后 timer 应停止")
+	}
+}
+
+func TestStartingSnapshotShowsStartingNotIdle(t *testing.T) {
+	m := NewModel(nil, "")
+	m.width = 120
+	m.height = 40
+	m.resizeTextarea()
+	m.updateViewportSize()
+
+	m.enterStarting("写一本东方玄幻长篇")
+
+	next, _, handled := m.handleRuntimeMsg(snapshotMsg(host.UISnapshot{RuntimeState: "idle"}))
+	if !handled {
+		t.Fatal("snapshotMsg 应被 handleRuntimeMsg 处理")
+	}
+	got := next.(Model)
+	if got.snapshot.RuntimeState != "starting" {
+		t.Fatalf("启动期运行态 = %q, want starting", got.snapshot.RuntimeState)
+	}
+	if !got.snapshot.IsRunning {
+		t.Fatal("启动期不应显示为已停止")
+	}
+	if label := snapshotRuntimeStateLabel(got.snapshot.RuntimeState); label != "đang khởi động" {
+		t.Fatalf("侧栏标签 = %q, want đang khởi động", label)
+	}
+}
+
+func TestSnapshotResumesTruthAfterStartingCleared(t *testing.T) {
+	m := NewModel(nil, "")
+	m.width = 120
+	m.height = 40
+	m.resizeTextarea()
+	m.updateViewportSize()
+
+	m.enterStarting("写一本东方玄幻长篇")
+	failed, _ := m.handleStartResultMsg(startResultMsg{err: errors.New("模型账户未激活")})
+	m = failed.(Model)
+
+	next, _, _ := m.handleRuntimeMsg(snapshotMsg(host.UISnapshot{RuntimeState: "idle"}))
+	got := next.(Model)
+	if got.snapshot.RuntimeState != "idle" {
+		t.Fatalf("启动结束后应如实显示，got %q", got.snapshot.RuntimeState)
 	}
 }
