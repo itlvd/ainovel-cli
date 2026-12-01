@@ -37,7 +37,7 @@ func contextPercentColor(percent float64) lipgloss.AdaptiveColor {
 }
 
 // formatContextWindow 把 token 数格式化成紧凑窗口标记："128K" / "200K" / "1M" / "2M"。
-// Gemini 的 1048576 (2^20) 等技术意义上的 1M 会展示为 "1M" 而非 "1.0M"。
+// Gemini 的 1048576 (2^20) 等技术意义上的 1M 会展示为 "1M" thay vì "1.0M"。
 // n<=0 返回空串，调用方应据此决定是否展示。
 func formatContextWindow(n int) string {
 	if n <= 0 {
@@ -85,7 +85,7 @@ func formatNumber(n int) string {
 
 // truncate 按视觉宽度截断（中文算 2 列），超宽时以"..."收尾。
 // 不能按 rune 数截：纯中文行会溢出近一倍列宽，被外层 viewport 贴边硬裁，
-// 连省略号一起裁掉，用户看到的就是"文本贴边截断、不换行"。
+// 连省略号一起裁掉，用户看到的就是"văn bản cắt sát mép, không xuống dòng"。
 func truncate(s string, max int) string {
 	if max <= 0 {
 		return ""
